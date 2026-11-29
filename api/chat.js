@@ -1,4 +1,4 @@
-// Kavin's AI twin: a Vercel serverless function that answers questions about Kavin only.
+// Kavin's AI twin: a serverless function (Vercel or Netlify) that answers questions about Kavin only.
 // Needs the GROQ_API_KEY environment variable in Vercel. Optional: GROQ_MODEL.
 
 const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
