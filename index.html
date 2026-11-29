@@ -714,6 +714,7 @@ function render(p) {
   <div class="blk" style="text-align:center"><h2>Explore the project</h2><div class="cta" style="justify-content:center;margin-top:20px">${btns}</div></div>
   <div class="pnav" role="navigation" aria-label="More projects"><a href="#${prev.slug}"><small>← previous project</small><b>${prev.name}</b></a><a href="#${next.slug}"><small>next project →</small><b>${next.name}</b></a></div></div>`;
   pv.querySelectorAll('.rv').forEach(s => pio.observe(s));
+  requestAnimationFrame(() => fitText(pv));
 }
 const pio = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return; const t = e.target; t.classList.add('in'); pio.unobserve(t);
@@ -786,6 +787,17 @@ const cform = document.getElementById('cform'), fmsg = document.getElementById('
     } catch (err) { fmsg.textContent = "Couldn't send. Email mkavinvelavan@outlook.com instead."; fmsg.classList.add('err'); }
   });
 }
+// Shrink big numbers and titles until they fit inside their box (never wider than the box).
+function fitText(scope = document) {
+  scope.querySelectorAll('.bigstats b, .met b, .pv-hero h1, .hstats b').forEach(el => {
+    el.style.fontSize = '';
+    if (!el.clientWidth) return;
+    let fs = parseFloat(getComputedStyle(el).fontSize), guard = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && fs > 14 && guard++ < 40) { fs *= 0.94; el.style.fontSize = fs.toFixed(1) + 'px'; }
+  });
+}
+let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => fitText(), 150); });
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => fitText());
 const rm = document.getElementById('rmodal'), rdl = document.getElementById('rdl'), rnote = document.getElementById('rnote');
 let rLast = null;
 function openResume() { rLast = document.activeElement; rm.hidden = false; document.body.style.overflow = 'hidden'; rm.querySelector('.rx').focus(); }
