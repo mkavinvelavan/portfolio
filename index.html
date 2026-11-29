@@ -155,7 +155,7 @@ h2 em{font-style:normal;color:var(--lime)}
 .cards .ic{flex:none;color:var(--lime)}
 .cards span{min-width:0;overflow-wrap:anywhere;font-size:15px}.cards small{display:block;font:11px 'JetBrains Mono';color:var(--mute)}
 .contact .cta{margin-top:26px}
-.cform{margin-top:14px;padding:20px;display:grid;gap:12px}.cform h3{font:600 18px Syne;margin:0}
+.cform[hidden]{display:none}.cform{margin-top:14px;padding:20px;display:grid;gap:12px}.cform h3{font:600 18px Syne;margin:0}
 .cform label{display:grid;gap:6px;font:12px 'JetBrains Mono';color:var(--mute)}
 .cform input,.cform textarea{width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:16px Inter;resize:vertical}
 .cform input:focus,.cform textarea:focus{outline:2px solid var(--lime);outline-offset:1px}
@@ -416,7 +416,9 @@ body.proj main{display:none}nav{z-index:30!important}body.proj nav{mix-blend-mod
     <li><a class="panel" href="https://github.com/mkavinvelavan"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span><small>GitHub</small>mkavinvelavan</span></a></li>
     <li><div class="panel"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><small>Location and status</small>Dubai, UAE · UAE student visa (UOWD) · open to internships and AI roles</span></div></li>
   </ul>
-  <form class="panel cform" id="cform" hidden novalidate>
+  <form class="panel cform" id="cform" name="contact" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
+    <input type="hidden" name="form-name" value="contact">
+    <p hidden><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></p>
     <h3>Send a message</h3>
     <div class="row2"><label>Name<input name="name" required autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email"></label></div>
     <label>Message<textarea name="message" rows="4" required></textarea></label>
@@ -769,17 +771,17 @@ const secIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersect
 document.querySelectorAll('main section[id]').forEach(x => secIO.observe(x));
 addEventListener('scroll', () => { const h = document.documentElement.scrollHeight - innerHeight; progBar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`; }, { passive: true });
 const cform = document.getElementById('cform'), fmsg = document.getElementById('fmsg'), W3K = (window.SITE_CONFIG || {}).web3formsKey;
-if (W3K) {
-  cform.hidden = false;
+{
   cform.addEventListener('submit', async e => {
     e.preventDefault(); fmsg.className = 'fmsg';
     const fd = new FormData(cform), name = (fd.get('name') || '').trim(), email = (fd.get('email') || '').trim(), msg = (fd.get('message') || '').trim();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || msg.length < 5) { fmsg.textContent = 'Add your name, a valid email and a message.'; fmsg.classList.add('err'); return; }
     fmsg.textContent = 'Sending…';
     try {
-      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: W3K, subject: 'Portfolio message from ' + name, from_name: name, email, message: msg }) });
-      const j = await r.json();
-      if (j.success) { cform.reset(); fmsg.textContent = 'Thanks! Kavin will reply soon.'; fmsg.classList.add('ok'); } else throw 0;
+      let ok = false;
+      if (W3K) { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: W3K, subject: 'Portfolio message from ' + name, from_name: name, email, message: msg }) }); ok = (await r.json()).success; }
+      else { const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fd).toString() }); ok = r.ok; }
+      if (ok) { cform.reset(); fmsg.textContent = 'Thanks! Kavin will reply soon.'; fmsg.classList.add('ok'); } else throw 0;
     } catch (err) { fmsg.textContent = "Couldn't send. Email mkavinvelavan@outlook.com instead."; fmsg.classList.add('err'); }
   });
 }
